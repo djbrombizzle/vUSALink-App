@@ -229,7 +229,7 @@ Manual strips always show (except in CRC layout). Aircraft you've handed off dro
   the selected manual strip (Delete key or right-click also work). Live VATSIM traffic can't be deleted.
 - **REFRESH:** refresh traffic now (it refreshes every 15 seconds anyway).
 - **MAP:** the CPDLC Map (all KUSA traffic and staffed ARTCCs) in a new tab.
-- **TEST MODE:** practice traffic (12.1).
+- **TEST MODE:** offline practice traffic, when you aren't controlling (12.1).
 - **SOUND:** alert volume. 50% is normal, 0% mutes.
 - **POSITION bar:** your position and frequency, and what the list is showing.
 
@@ -790,12 +790,27 @@ The EDST then shows the CID to the left of the callsign, and `(sector)` when ano
 
 ## 12. Practice: TEST MODE and VIEW ARTCC
 
-### 12.1 TEST MODE (signed out)
+### 12.1 TEST MODE (offline practice)
 
-Click **TEST MODE** while signed out. You get six synthetic aircraft, all on CPDLC: four on the ground at KATL
-(DAL1234, AAL892, SWA455, JBU701) and two airborne (UAL219, FDX1290). Every menu, the MCA and the clearance panel work.
-**Nothing is sent**: simulated pilots reply WILCO after a few seconds, sometimes STANDBY first, and occasionally UNABLE
-to a departure clearance. Signing in turns TEST MODE off.
+Click **TEST MODE** when you aren't controlling: signed out, or signed in without a verified position on the network.
+It's off while you control a position. You get ten synthetic aircraft:
+
+- **On the ground at KATL:** DAL1234, AAL892, SWA455, JBU701, for the clearance panel and CDRs.
+- **Airborne, and moving:** every 4 seconds they fly along their heading, and climb or descend to the altitude you
+  assign at 2,000 ft/min, so the data blocks, GPD and conflict probe change as you work.
+  - **DAL2201 and AAL1850** fly head-on at FL350 and become a red conflict after about 2 minutes. Assign one of them
+    another altitude to clear it.
+  - **AAL1850** has STS/MEDEVAC remarks (the yellow `*`).
+  - **N812CP** is an `/A` on a Q route: flight ineligible for route (coral suffix, cyan box).
+  - **FDX1290** shows as owned by sector 20; **SKW4402** isn't on CPDLC (voice only).
+- **CIDs** next to the callsigns, as if vUSALink App had learned them from QF readouts.
+- **Pilot requests:** after 25 seconds, and then every 90 seconds, one aircraft sends a CPDLC request (climb, direct,
+  descent, weather deviation).
+
+Every menu, the MCA, the Plans Display, the GPD and the clearance panel work. **Nothing is sent**: no CPDLC, nothing to
+the hub, nothing typed into CRC. Simulated pilots reply WILCO after a few seconds, sometimes STANDBY first, and
+occasionally UNABLE to a departure clearance. Click TEST MODE again to go back to live traffic. Signed in, it doesn't
+stay on after a reload.
 
 ### 12.2 VIEW ARTCC (signed out)
 
