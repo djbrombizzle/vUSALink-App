@@ -207,8 +207,12 @@ and say "coming soon".
 | **Hold...** | Hold instructions for the selected aircraft (7.9). |
 | **Show / Show ALL** | After clicking an R/Y/A conflict box: shows that conflict (or all of that type) on the GPD. |
 | **Sort...** | The list filter (below). Highlighted when not on the default. |
+| **Tools...** | **Airspace Status:** activate or close the SAAs in your ARTCC (10.2). |
+| **Template...** | Amendment Template for the selected aircraft; nothing selected: Flight Plan Template (10.9). |
 | **Clean Up** | Deletes your manual strips whose callsign isn't on VATSIM. |
-| **ADD/FIND** | Type a callsign and press Enter: jumps to that row, or opens the add form for it if it isn't listed. |
+| **ADD/FIND** | Type a callsign, CRC CID, beacon code or part of a callsign and press Enter: selects that row. A live aircraft that isn't listed is added, whatever the filter (right-click its row or press Delete to take it off again). A proposed flight opens the Departure List. An unknown callsign opens the add form. |
+
+The teal title bar shows the sort order and which aircraft are listed.
 
 **Sort filters:**
 
@@ -249,8 +253,8 @@ From left to right:
 | Column | What you see | Click |
 |---|---|---|
 | **VCI** (green headset) | **Solid:** on your frequency and on CPDLC. **Faint:** on your frequency, not on CPDLC. **Flashing:** asking to log back on after you forced it off. Blank: not on your frequency. | Solid: **force logoff** (asks first). Flashing: **accept logon**. |
-| **R / Y / A** | Conflict probe: **R** red, another aircraft within 5 nm and less than 1,000 ft; **Y** yellow, not used; **A** orange, within 3 nm of a special activity airspace you've activated. The number is how many. Bright = on the altitude the aircraft is cleared to (assigned or interim); dark = only if it continues past its interim altitude. Letters in all three boxes mean the aircraft isn't probed: **S** probe stopped, **H** holding, **X** no position. | Left: select (for Show / Show ALL). Middle: show all of that type on the GPD. Right: acknowledge, stop or resume the probe, clear the hold mark. |
-| **Flight ID** | A small box (white = on CPDLC), the CRC **CID** (only with vUSALink App or Lite), the **callsign** (white when on CPDLC), and **(sector)** when another sector owns the track in CRC. Then the message triangle: **▼** pilot message waiting (flashes red until read), **▶** handoff awaiting WILCO, **▲** other uplink awaiting WILCO (red after 2 minutes). **▶\|(11)** = an ERAM handoff typed in CRC (11.1). | The callsign opens the **HANDOFF** menu. A triangle opens the **MESSAGES** window. |
+| **R / Y / A** | Conflict probe: **R** red, another aircraft within 5 nm and less than 1,000 ft; **Y** yellow, not used; **A** orange, within 3 nm of a special activity airspace you've activated. The number is how many. Bright = on the altitude the aircraft is cleared to (assigned or interim); dark = only if it continues past its interim altitude. Letters in all three boxes mean the aircraft isn't probed: **S** probe stopped, **H** holding, **X** no position. | Left: select (for Show / Show ALL). Middle: show all of that type on the GPD. Right: acknowledge **All Conflicts** or one at a time (click again to undo), stop or resume the probe, clear the hold mark. An acknowledged box is **white**, here, on the GPD and in the Plans Display; it's in color again for a new conflict. |
+| **Flight ID** | A small box (white = on CPDLC), the CRC **CID** (only with vUSALink App or Lite), the **callsign** (white when on CPDLC), a yellow **T** (text only) or **R** (receives voice, sends text) from the flight plan remarks, and **(sector)** when another sector owns the track in CRC. Then the message triangle: **▼** pilot message waiting (flashes red until read), **▶** handoff awaiting WILCO, **▲** other uplink awaiting WILCO (red after 2 minutes). **▶\|(11)** = an ERAM handoff typed in CRC (11.1). | The callsign opens the **HANDOFF** menu. A triangle opens the **MESSAGES** window. |
 | **PA** | Not used yet. | |
 | **Type** | Aircraft type and equipment suffix. A **coral** `/A` (or `/-` when there is no suffix) means the flight can't fly its route (see Route). | Right-click the coral suffix: acknowledge. |
 | **Alt.** | Present altitude, then the assigned altitude in white when there is one. With an interim altitude: `380 340T390` = at 380, interim 340, assigned 390. **Green underline:** awaiting WILCO. **Red underline:** no reply after 2 minutes. | Opens the **ALT** menu. A red underline: acknowledge it. |
@@ -263,13 +267,15 @@ From left to right:
 - **Dimmed rows** are border-buffer aircraft from a neighbouring ARTCC that aren't on your frequency or working you.
 - Click a column heading (Flight ID, Type, Alt., Code, Hdg/Spd, Route) to sort by it.
 - The EDST uses the ERAM console font (ERAMv110). Characters it doesn't have fall back to the old EDST font.
-- Remarks come from the VATSIM flight plan. `/V/`, `TCAS` and `SIMBRIEF` are left out, so most plans show no indicator. TFM protected segments (white chevrons) and preferential routes (cyan brackets) aren't shown: VATSIM has no data for them.
+- Remarks come from the VATSIM flight plan. `/V/`, `/T/`, `/R/`, `TCAS` and `SIMBRIEF` are left out, so most plans show no indicator. TFM protected segments (white chevrons) and preferential routes (cyan brackets) aren't shown: VATSIM has no data for them.
 
 ---
 
 ## 7. Menus: sending clearances
 
-Every menu can be dragged by its title and closes with X or a click outside it. Common buttons:
+Every menu can be dragged by its title and closes with X or a click outside it. Windows (DEP, GPD, PLANS, SIG, NOT, GI,
+WX REPORT, ALTIM SET, WIND, CPDLC logs) stay open until you close them and remember where you put them. Click one, or
+its button at the top, to bring it forward; the button closes it when nothing covers it. Common buttons:
 
 - **UPLINK:** sends it by CPDLC now.
 - **SCRATCHPAD / SPC:** adds it to the uplink queue, to send several elements as one message (7.10).
@@ -498,9 +504,11 @@ Sounds start after your first click on the page. The LIST window is always silen
 
 ### 10.1 DEP: Departure List
 
-Proposed and connected departures from airports in your ARTCC, from 30 minutes ago to 2 hours ahead, refreshed every
-30 seconds. **P** = `A` connected on VATSIM, `N` proposed only. Sort by P-time, destination, departure or callsign;
-ADD/FIND filters. The CID is CRC's (`---` until it's learned from a QF), and the code is the assigned one (blank if none).
+Departures from airports in your ARTCC, refreshed every 30 seconds: every aircraft connected at its departure airport
+until it's airborne, and proposed flights from 30 minutes ago to 2 hours ahead. A dim time is a filed time outside that
+window. **P** = `A` connected on VATSIM, `N` proposed only. Sort by P-time, destination, departure or callsign;
+ADD/FIND filters (callsign, airport, CID or code). Click **Alt.** or **Route** to amend it (sent like any Plans Display
+amendment, 10.9); click elsewhere to select the row. The CID is CRC's (`---` until it's learned from a QF), and the code is the assigned one (blank if none).
 
 ### 10.2 GPD: Graphic Plan Display
 
@@ -598,6 +606,7 @@ Your ARTCC's TFR and airspace NOTAMs, refreshed every 90 seconds. Type an airpor
 - **WX REPORT:** METARs for up to 10 airports, with flight category. The selected aircraft's destination is added
   automatically.
 - **ALTIM SET** (MORE): altimeters for up to 10 airports.
+- Both keep the airports you type and refresh every 5 minutes while open. **OLD** = the last update failed.
 - **WIND** (MORE): winds aloft for the station nearest your traffic.
 
 ### 10.6 GI: General Information
@@ -611,7 +620,7 @@ Runs after every list update. It checks your aircraft against all traffic along 
 only when two aircraft will be **within 5 nm and less than 1,000 ft apart**. Each aircraft climbs or descends from its
 present altitude toward its assigned altitude (else its filed altitude) at 2,000 ft/min, so aircraft that will be
 thousands of feet apart where their routes cross don't alert. It also checks special activity airspace, but only the SAAs
-you've activated in GPD Tools > Airspace Status; they're closed otherwise. It's visual only (no sounds).
+you've activated in Tools > Airspace Status; they're closed otherwise. It's visual only (no sounds).
 
 ### 10.8 LIST window
 
