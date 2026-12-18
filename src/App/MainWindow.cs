@@ -601,7 +601,7 @@ namespace VusaLinkApp
             {
                 var o = Json.Parse(e.TryGetWebMessageAsString());
                 var t = Json.Str(o, "t");
-                if (t == "crcEcho") { EchoToCrc(Json.Str(o, "text"), Json.Bool(o, "amend") == true); return; }
+                if (t == "crcEcho") { EchoToCrc(Json.Str(o, "text"), Json.Bool(o, "amend") == true, Json.Str(o, "id")); return; }
                 if (t != "host") return;
                 var cmd = Json.Str(o, "cmd");
                 var action = Json.Str(o, "action") ?? "";
@@ -640,12 +640,13 @@ namespace VusaLinkApp
 
         // Host API v3: ask the page to tell the app about uplinks sent from the EDST (vUSALinkEDST.setHost). The page
         // sends {t:'crcEcho', text:'QU LUNNI DAL123'} once an uplink has gone out; CRC's own commands aren't echoed.
+        // Host API v4: results:true asks for an id on each, and the app answers with echoResult (see SendEchoResult).
         async void RegisterHost()
         {
             try
             {
                 var r = await web.CoreWebView2.ExecuteScriptAsync(
-                    "(window.vUSALinkEDST&&vUSALinkEDST.setHost)?vUSALinkEDST.setHost({crcEcho:true}):false");
+                    "(window.vUSALinkEDST&&vUSALinkEDST.setHost)?vUSALinkEDST.setHost({crcEcho:true,results:true}):false");
                 Log.Info("Host registered with EDST (CRC echo): " + r);
             }
             catch (Exception ex) { Log.Info("Host register failed: " + ex.Message); }
@@ -655,15 +656,57 @@ namespace VusaLinkApp
 
         // amend: the EDST's AMEND button (an explicit "put this in CRC"), typed even with CRC ECHO off. Otherwise
         // an uplink's copy, typed only with CRC ECHO on.
-        void EchoToCrc(string text, bool amend)
+        void EchoToCrc(string text, bool amend, string id)
         {
             text = (text ?? "").Trim().ToUpperInvariant();
-            if (text == "") return;
-            if (!cfg.Echo && !amend) { Log.Info("CRC echo off, not typed: " + text); return; }
-            echoChain = echoChain.ContinueWith(_ => Dispatcher.InvokeAsync(() => EchoOne(text)).Task.Unwrap()).Unwrap();
+            if (text == "") { SendEchoResult(id, false, "EMPTY LINE"); return; }
+            if (!cfg.Echo && !amend)
+            {
+                Log.Info("CRC echo off, not typed: " + text);
+                SendEchoResult(id, false, "CRC ECHO IS OFF", true);
+                return;
+            }
+            echoChain = echoChain.ContinueWith(_ => Dispatcher.InvokeAsync(() => EchoOne(text, amend, id)).Task.Unwrap()).Unwrap();
         }
 
-        async Task EchoOne(string text)
+        // Tells the page what became of an echo (host API v4), so it doesn't show an amendment CRC never got as sent.
+        // ok = typed into CRC, not that CRC accepted it. off = not typed because CRC ECHO is off.
+        void SendEchoResult(string id, bool ok, string why, bool off = false)
+        {
+            if (string.IsNullOrEmpty(id) || !ready) return;
+            try
+            {
+                web.CoreWebView2.ExecuteScriptAsync(
+                    "(function(r){if(window.vUSALinkEDST&&vUSALinkEDST.echoResult)vUSALinkEDST.echoResult(r);})({id:" + Json.Write(id) +
+                    ",ok:" + (ok ? "true" : "false") + ",why:" + Json.Write(why ?? "") + ",off:" + (off ? "true" : "false") + "})");
+            }
+            catch (Exception ex) { Log.Info("Echo result not sent: " + ex.Message); }
+        }
+
+        async Task EchoOne(string text, bool amend, string id)
+        {
+            string why = null;
+            try { why = await TypeIntoCrc(text); }
+            catch (Exception ex) { why = "ERROR"; Log.Info("CRC echo failed: [" + text + "] " + ex); }
+            SendEchoResult(id, why == null, why);
+            if (why == null)
+            {
+                last.Text = "\u21e2 CRC: " + text;
+                last.Foreground = Theme.Teal;
+                last.ToolTip = amend ? "Typed into CRC's ERAM MCA. Check CRC for its ACCEPT or REJECT"
+                    : "Typed into CRC's ERAM MCA so CRC matches the uplink sent from the EDST";
+            }
+            else
+            {
+                last.Text = "\u2717 NOT SENT TO CRC (" + why + "): " + text;
+                last.Foreground = Theme.Amber;
+                last.ToolTip = amend ? "The EDST shows this change but CRC doesn't have it. Type it in CRC yourself."
+                    : "The uplink went out; only the CRC copy wasn't typed. Type it in CRC yourself if you want CRC to match.";
+            }
+        }
+
+        // Types one line into CRC. Returns null when it was typed, or why it wasn't.
+        async Task<string> TypeIntoCrc(string text)
         {
             string why = null;
             if (!mirrorOwned) why = "vUSALink-Lite IS WATCHING CRC";
@@ -690,18 +733,7 @@ namespace VusaLinkApp
                     " (CRC line was " + lineInfo + (clear ? ", cleared with Esc first" : "") + ")");
             }
             else Log.Info("CRC echo: [" + text + "] not typed: " + why + " (CRC line " + lineInfo + ")");
-            if (why == null)
-            {
-                last.Text = "\u21e2 CRC: " + text;
-                last.Foreground = Theme.Teal;
-                last.ToolTip = "Typed into CRC's ERAM MCA so CRC matches the uplink sent from the EDST";
-            }
-            else
-            {
-                last.Text = "\u2717 NOT SENT TO CRC (" + why + "): " + text;
-                last.Foreground = Theme.Amber;
-                last.ToolTip = "The uplink went out; only the CRC copy wasn't typed. Type it in CRC yourself if you want CRC to match.";
-            }
+            return why;
         }
 
         void ToggleEcho()

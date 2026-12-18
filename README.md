@@ -269,7 +269,8 @@ CRC tab (no app), AMEND updates the EDST only.
 - **Which window:** the CRC ERAM window you used last (or the ERAM window that owns the CRC popup you used last).
   If that isn't known, the ERAM window that was in front most recently. With several ERAM windows open, click in
   the one you work in once so the app knows.
-- **When it won't type** (the top bar says `NOT SENT TO CRC` and why; the uplink itself still went out):
+- **When it won't type** (the top bar says `NOT SENT TO CRC` and why; an uplink itself still went out, but an amendment is
+  then only in the EDST):
   - you typed something into CRC's MCA and haven't entered it (part-way through a command). If the app only
     isn't sure what the line holds (after a click or a key it can't follow, such as an arrow key), it presses
     Esc in CRC first to clear the line, then types
@@ -279,7 +280,8 @@ CRC tab (no app), AMEND updates the EDST only.
   - CRC runs as administrator, or vUSALink-Lite is the one watching CRC
 - **It changes CRC for real.** A typed `QZ`/`QU` amends the flight plan on vNAS, where other controllers see it,
   exactly as if you had typed it.
-- Needs the EDST page with host API version 3 (vatflow, November 2026 or later).
+- Needs the EDST page with host API version 3 (vatflow, November 2026 or later). With version 4, the EDST shows
+  whether an amendment was typed into CRC, and what to type yourself if it wasn't.
 
 ## Top bar
 
@@ -307,10 +309,11 @@ The EDST page publishes `window.vUSALinkEDST`:
 
 | Member | |
 |---|---|
-| `version` | `3`. Bumped only if the API itself changes. Version 2 added ERAM handoffs, UC and `setCids`; version 3 added `setHost` (CRC echo) |
+| `version` | `4`. Bumped only if the API itself changes. Version 2 added ERAM handoffs, UC and `setCids`; version 3 added `setHost` (CRC echo); version 4 added `echoResult` |
 | `command(text, {source})` | Runs an ERAM command the same way the EDST MCA does. Returns `{ok, action: 'uplink' \| 'amend' \| 'handoff' \| 'ignored', flid, error}` (`handoff` also has `sector`, `facility`, `freq`). With `source: 'crc'` the callsign must be typed (no fallback to the selected row), and commands the EDST doesn't handle come back `ignored` without touching the MCA |
 | `setCids(map)` | v2. `{CALLSIGN: {cid, sector}}` learned from CRC QF readouts. Replaces the page's table; the page shows the CID left of the callsign and `(sector)` when another sector owns the track |
-| `setHost({crcEcho})` | v3. With `crcEcho: true` the page posts `{t: 'crcEcho', text: 'QU LUNNI DAL123'}` to the app (WebView2 `postMessage`) after each uplink sent from the EDST that has an ERAM equivalent. Commands that came in through `command()` are never echoed |
+| `setHost({crcEcho})` | v3. With `crcEcho: true` the page posts `{t: 'crcEcho', text: 'QU LUNNI DAL123'}` to the app (WebView2 `postMessage`) after each uplink sent from the EDST that has an ERAM equivalent. Commands that came in through `command()` are never echoed. v4: with `results: true` as well, each post has an `id` for `echoResult` |
+| `echoResult({id, ok, why, off})` | v4. The app's answer to a `crcEcho` post: `ok` = typed into CRC (not that CRC accepted it), `why` = the reason it wasn't, `off` = CRC ECHO is off. The page shows the result on the amendment |
 | `status()` | `{signedIn, canControl, testMode, listMode, refreshMs, mySectors}` |
 
 Everything else in the page is internal and free to change. If the loaded page has no host API, the app passes

@@ -249,11 +249,11 @@ From left to right:
 | Column | What you see | Click |
 |---|---|---|
 | **VCI** (green headset) | **Solid:** on your frequency and on CPDLC. **Faint:** on your frequency, not on CPDLC. **Flashing:** asking to log back on after you forced it off. Blank: not on your frequency. | Solid: **force logoff** (asks first). Flashing: **accept logon**. |
-| **R / Y / A** | Conflict probe: **R** red, another aircraft within 5 nm and less than 1,000 ft; **Y** yellow, not used; **A** orange, within 3 nm of a special activity airspace you've activated. The number is how many. Bright = on cleared altitudes; dark = only if an uncleared altitude change happens. Letters in all three boxes mean the aircraft isn't probed: **S** probe stopped, **H** holding, **X** no position. | Left: select (for Show / Show ALL). Middle: show all of that type on the GPD. Right: acknowledge, stop or resume the probe, clear the hold mark. |
+| **R / Y / A** | Conflict probe: **R** red, another aircraft within 5 nm and less than 1,000 ft; **Y** yellow, not used; **A** orange, within 3 nm of a special activity airspace you've activated. The number is how many. Bright = on the altitude the aircraft is cleared to (assigned or interim); dark = only if it continues past its interim altitude. Letters in all three boxes mean the aircraft isn't probed: **S** probe stopped, **H** holding, **X** no position. | Left: select (for Show / Show ALL). Middle: show all of that type on the GPD. Right: acknowledge, stop or resume the probe, clear the hold mark. |
 | **Flight ID** | A small box (white = on CPDLC), the CRC **CID** (only with vUSALink App or Lite), the **callsign** (white when on CPDLC), and **(sector)** when another sector owns the track in CRC. Then the message triangle: **▼** pilot message waiting (flashes red until read), **▶** handoff awaiting WILCO, **▲** other uplink awaiting WILCO (red after 2 minutes). **▶\|(11)** = an ERAM handoff typed in CRC (11.1). | The callsign opens the **HANDOFF** menu. A triangle opens the **MESSAGES** window. |
 | **PA** | Not used yet. | |
 | **Type** | Aircraft type and equipment suffix. A **coral** `/A` (or `/-` when there is no suffix) means the flight can't fly its route (see Route). | Right-click the coral suffix: acknowledge. |
-| **Alt.** | Present altitude, then the assigned altitude in white when there is one. **Green underline:** awaiting WILCO. **Red underline:** no reply after 2 minutes. | Opens the **ALT** menu. A red underline: acknowledge it. |
+| **Alt.** | Present altitude, then the assigned altitude in white when there is one. With an interim altitude: `380 340T390` = at 380, interim 340, assigned 390. **Green underline:** awaiting WILCO. **Red underline:** no reply after 2 minutes. | Opens the **ALT** menu. A red underline: acknowledge it. |
 | **Code** | Current squawk. If the flight plan's assigned code differs, it follows in **amber underline**. | The amber code: uplinks `SQUAWK nnnn` straight away. Elsewhere: the **CODE** menu. |
 | **Hdg / Spd** | Live heading and **ground speed**, then the assigned heading or speed in white when there is one (`H270`, `280`, `M.79`), underlined while it awaits WILCO. A direct or new route ends an assigned heading; RESUME NORMAL SPEED ends an assigned speed; UNABLE removes either. | Heading: **HDG** menu. Speed: **SPD** menu. |
 | **Route** | The route in ERAM form: `KRDU..ROA..EKN..IHD.NEST03.KPIT` (`..` between fixes, `.` next to an airway or procedure, airports by their ICAO id). After a direct-to it starts at the present position: `KRIC./.GVE.V38..KCLE`. Left of it, the **remarks indicator**: yellow `*` in a yellow box = flight plan remarks you haven't looked at, white `*` = seen. **Flight ineligible for route:** the route has Q or Y airways (need RNAV) or T airways (need GNSS) the equipment suffix can't fly. The suffix shows coral in front of the route and in the Type column, and a cyan box surrounds the route. Underlined while a route, direct, crossing, hold or clearance awaits WILCO. | Opens the **ROUTE** menu. Middle-click: flight plan readout. The `*`: shows the remarks (ICAO `STS/` reason for special handling, then `RMK/`) in place of the route; click again for the route. Right-click the coral suffix: acknowledge (it turns white and the box goes); a route the flight can fly clears it. |
@@ -288,6 +288,7 @@ Every menu can be dragged by its title and closes with X or a click outside it. 
 - **BLOCK / TO:** a block altitude (`MAINTAIN BLOCK FL240 TO FL260`). Block altitudes are sent by CPDLC only: they
   can't be typed in the MCA, and aren't typed into CRC.
 - **TEMP:** marks it as a temporary (interim) altitude. The CPDLC message is the same; CRC gets `QQ` instead of `QZ`.
+  The assigned altitude stays; a new assigned altitude ends the interim.
 - **X RES:** crossing restriction (7.3).
 - If you typed `QZ 350 <callsign>` in the MCA or CRC (without `/U`), the menu opens with 350 already selected, ready
   to UPLINK.
@@ -366,10 +367,13 @@ timer like a clearance.
 ### 7.9 Hold (Hold... button)
 
 - **LOCATION:** present position or a fix on the route. **DIRECTION:** 8-point picker. **TURNS:** left or right
-  (default right). **LEG:** 1 minute, or 5 to 25 nm. **EFC:** defaults to now + 30 minutes.
+  (default right). **LEG:** 1 minute, or 5 to 25 nm. **EFC:** defaults to the
+  time at the fix + 30 minutes (present position: now + 30 minutes), blank if the time at the fix isn't known.
+  The direction and inbound course default to the side the aircraft arrives from. If that isn't known they stay
+  blank, and **HOLD** needs you to set one.
 - **HOLD** sends `HOLD AT LUNNI MAINTAIN FL240 INBOUND TRACK 090 RIGHT TURNS LEG TIME 1 MIN EXPECT FURTHER CLEARANCE AT 1530`.
   **AS PUBLISHED**, **CANCEL HOLD** and **UPLINK EFC ONLY** are also there.
-- A holding aircraft shows **H** in its conflict boxes.
+- A holding aircraft shows **H** in its conflict boxes until you send CANCEL HOLD.
 
 ### 7.10 Uplink queue
 
@@ -391,6 +395,8 @@ SCRATCHPAD adds elements (up to **5** per aircraft) to the queue at the bottom. 
 
 The **MCA** box sits at the bottom left (drag it anywhere; it remembers where). Type a command, press **Enter**.
 **Esc** clears, **Ctrl+R** recalls the last command. If you leave out the callsign, the **selected row** is used.
+Instead of the callsign you can type the CRC **CID** or the aircraft's discrete beacon code (`QZ 350 413 /U`). One that
+isn't found, or fits more than one aircraft, is rejected.
 
 ### 8.1 Commands
 
@@ -416,6 +422,7 @@ The **MCA** box sits at the bottom left (drag it anywhere; it remembers where). 
 | Reason | Meaning |
 |---|---|
 | `NO FLID` | No callsign typed and no row selected. |
+| `FLID NOT FOUND` | The CID or beacon code typed isn't known, or fits more than one aircraft. Type the callsign. |
 | `REQUIRE /U` | QQ, QU and QS need `/U`. |
 | `ILL ALT` / `ILL HDG` / `ILL SPD` / `NO FIX` / `ILL FIX` / `FORMAT` | The value or format isn't valid. |
 | `ILL CMD` | Not a command the EDST knows. |
@@ -493,7 +500,7 @@ Sounds start after your first click on the page. The LIST window is always silen
 
 Proposed and connected departures from airports in your ARTCC, from 30 minutes ago to 2 hours ahead, refreshed every
 30 seconds. **P** = `A` connected on VATSIM, `N` proposed only. Sort by P-time, destination, departure or callsign;
-ADD/FIND filters.
+ADD/FIND filters. The CID is CRC's (`---` until it's learned from a QF), and the code is the assigned one (blank if none).
 
 ### 10.2 GPD: Graphic Plan Display
 
@@ -578,7 +585,8 @@ Append ⊕ are grey (no adapted routes on VATSIM).
 ### 10.3 SIG: SIGMETs
 
 SIGMETs within 125 nm of your ARTCC, refreshed every 90 seconds. New ones are tagged NEW: click each to acknowledge.
-▶ shows the full text.
+▶ shows the full text. If no weather source answers, it says **SIGMET FEEDS DOWN** and keeps the last list: that doesn't
+mean there are no SIGMETs.
 
 ### 10.4 NOT: NOTAMs
 
@@ -632,7 +640,7 @@ Entries are listed current plans first, then proposed, previous route, trial and
 **What an entry shows**
 
 - **Plan ID:** CID and callsign, plus the owning sector in parentheses when another sector owns the track. The
-  CID is CRC's (learned from QF) or else the last three digits of the VATSIM CID. The ID turns red or yellow when the
+  CID is CRC's (learned from QF), or `---` until it's known. The ID turns red or yellow when the
   plan has a red or yellow problem.
 - **Readout:** `TYPE BEACON SPEED FIX TIME ALT`, then the route. Airborne: FIX is the present position
   (`3455/8243`), TIME is `E` (now), ALT is the assigned altitude, and the route starts at the present position
@@ -668,6 +676,9 @@ Entries are listed current plans first, then proposed, previous route, trial and
 | **Template...** | Nothing selected: Flight Plan Template. A plan selected: Amendment Template (below). |
 | **ICAO** | Adds the ICAO flight plan data (FPL fields 7 to 18) under the selected current or proposed plan. |
 | **Clean Up** | Removes all trial, current, proposed, previous route and accepted amendment plans. |
+
+A trial plan's route is probed from the navigation data. The entry says so when it can't be: **Aircraft not probed**
+(no data for the route), **Route not fully probed** (a fix isn't known), **Trial departure not probed**.
 
 **Plan Options menu**
 
@@ -711,8 +722,9 @@ CRC, one command per field (CRC's `AM` takes one field at a time):
 | Beacon | `AM AAL123 BCN 1301` |
 | Remarks | `AM AAL123 RMK ++NEW PILOT++` (blank clears them) |
 
-The `.AM` entry lists each line typed and **ACCEPT**. It goes away by itself after 30 seconds. **NOT SENT** (or a
-"not typed" line) stays until you delete it: outside vUSALink App nothing is typed into CRC (an altitude is still
+The `.AM` entry lists each line and shows **SENT TO CRC** once the app has typed them all; it goes away by itself 30
+seconds later. That means typed, not accepted: check CRC for its ACCEPT or REJECT. **NOT SENT TO CRC** (or a "not
+typed" line) gives the reason: the EDST shows the change but CRC doesn't have it, so type it in CRC. It stays until you delete it: outside vUSALink App nothing is typed into CRC (an altitude is still
 set in the EDST), and the app types only letters, digits, spaces and `. / + -`, so remarks with other characters
 aren't typed. A track another sector owns asks first (**Eligibility Menu: Override and Send / Don't Send and Exit**).
 Amendments don't send CPDLC; use the ACL menus or the MCA to uplink.
@@ -834,7 +846,7 @@ and its CPDLC traffic in CPDLC ALL. Nothing can be sent.
 | The list is empty | Check the **Sort** filter. In the default FREQ filter the list stays empty until your voice frequency is known. |
 | An aircraft you expect isn't on the list | Try **SHOW ALL A/C**, or check it's tuned to your frequency. |
 | `relay failed` | Hoppie refused the message. Try again. |
-| vUSALink App: `NOT SENT TO CRC (…)` | The clearance went out; only the CRC copy wasn't typed, for the reason shown. Type it in CRC yourself. |
+| vUSALink App: `NOT SENT TO CRC (…)` | CRC wasn't typed into, for the reason shown. An uplink still went out; an amendment is only in the EDST. Type it in CRC yourself. |
 | vUSALink App / Lite: CRC commands aren't mirrored | If CRC runs **as administrator**, start it normally (Windows hides its keys otherwise). |
 
 ---
