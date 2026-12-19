@@ -310,6 +310,8 @@ its button at the top, to bring it forward; the button closes it when nothing co
 - **BLOCK / TO:** a block altitude (`MAINTAIN BLOCK FL240 TO FL260`). Block altitudes are sent by CPDLC only: they
   can't be typed in the MCA, and aren't typed into CRC.
 - **TEMP:** marks it as a temporary (interim) altitude. The CPDLC message is the same; CRC gets `QQ` instead of `QZ`.
+- **TRIAL PLAN:** checks the picked altitude for conflicts first: opens a trial plan on the Plans Display (10.9) and sends nothing.
+  With **TEMP** it's tried as an interim.
 - **DELETE INTERIM** (only with an interim altitude): clears it in the EDST and in CRC (`QQ` and the callsign). Nothing goes
   to the pilot.
   The assigned altitude stays; a new assigned altitude ends the interim.
@@ -339,6 +341,8 @@ heading. **UPLINK** sends `TURN LEFT HEADING 270`, `FLY HEADING 270` or `FLY PRE
 - **+ / − / NP:** or greater, or less, exact.
 - **UPLINK** sends `MAINTAIN 280KT`, `MAINTAIN 280KT OR GREATER`, `MAINTAIN MACH .79`, …
 - **RNS:** `RESUME NORMAL SPEED`.
+- **TRIAL PLAN:** checks the picked speed for conflicts first (10.9); nothing is sent. The trial shows the true airspeed.
+- The row shows `280+` for "or greater" and `280-` for "or less".
 
 ### 7.6 ROUTE menu
 
@@ -571,6 +575,8 @@ amendment, 10.9); click elsewhere to select the row. The CID is CRC's (`---` unt
 - **K:** right-click the box to keep a departure on the list (gray) after it has left or is no longer proposed. Click the
   K to stop.
 - **Posting Mode:** as on the Aircraft List (5.2), set separately.
+- **Plan Options...** (select a departure first): Altitude, Speed, Route, Trial Departure, Keep, and **Plans** (its plan in the
+  Plans Display). **F P Msg...** opens the Amendment Template for the selected departure, or a blank Flight Plan Template.
 - **EDCT:** the departure time from a VATFLOW ground delay program. `GS` = the destination is under a ground stop that
   includes your center. `CNCL` = the flight had an EDCT that is gone. The column shows only while a flight has one.
 - **Alt.:** yellow = wrong altitude for the direction in which it will leave your center; coral box = no RVSM at FL290-410.
@@ -663,10 +669,14 @@ SIGMETs within 125 nm of your ARTCC, refreshed every 90 seconds. New ones are ta
 ▶ shows the full text. If no weather source answers, it says **SIGMET FEEDS DOWN** and keeps the last list: that doesn't
 mean there are no SIGMETs.
 
+Right-click a SIGMET to **suppress** it: it leaves the list and the count. `1 SUPPRESSED · VIEW` at the top shows how many are
+hidden; click it to see them, and right-click one to restore it. A SIGMET that is issued again comes back as a new one.
+
 ### 10.4 NOT: NOTAMs
 
 Your ARTCC's TFR and airspace NOTAMs, refreshed every 90 seconds. Type an airport to add its NOTAMs (up to 10);
-**DEST** adds the selected aircraft's destination. Filter, sort, and suppress items (for this session).
+**DEST** adds the selected aircraft's destination. Filter, sort, and suppress items. `2 SUPPRESSED · VIEW` at the top shows
+how many are hidden; click it to see them. Suppressed items stay hidden for 24 hours, also after a reload.
 
 ### 10.5 WX REPORT, ALTIM SET, WIND
 
@@ -683,10 +693,18 @@ verified position to send (SEND or Ctrl+Enter). Click a message to mark it read 
 
 ### 10.7 Conflict probe
 
-Runs after every list update. It checks your aircraft against all traffic along the next 120 nm of route and alerts
-only when two aircraft will be **within 5 nm and less than 1,000 ft apart**. Each aircraft climbs or descends from its
-present altitude toward its assigned altitude (else its filed altitude) at 2,000 ft/min, so aircraft that will be
-thousands of feet apart where their routes cross don't alert. It also checks special activity airspace, but only the SAAs
+Runs after every list update. It looks **20 minutes** ahead along each aircraft's route and alerts only when two aircraft
+will be **within 5 nm and less than 1,000 ft apart**. How it flies each aircraft:
+
+- **Altitude:** from the present altitude to the assigned one, at the aircraft's own climb or descent rate once it has been seen
+  for about half a minute (2,000 ft/min until then).
+- **No altitude assigned in the EDST:** an aircraft that is descending keeps descending, one that is level stays level, and all of
+  them start down for their destination at about 3 nm for each 1,000 ft. Enter the altitudes you assign: the probe then uses those.
+- **Off its route** by more than 8 nm and not heading back to it (vectors): it's flown on its present track for 5 minutes. Its
+  current plan then says **Off its route: probed on its present track**.
+- **Approach control:** two aircraft below 11,000 ft within 35 nm of the same airport, arriving or departing there, don't alert.
+
+Winds, turns and speed changes aren't predicted, so the further ahead a conflict is, the less certain. It also checks special activity airspace, but only the SAAs
 you've activated in Tools > Airspace Status; they're closed otherwise. It's visual only (no sounds).
 
 **Airport stream filter** (Tools > Airport Stream Filter Status): with an airport's arrivals or departures **ON**, two
@@ -734,7 +752,7 @@ Entries are listed current plans first, then proposed, previous route, trial and
   **NEW** for the first minute. Current plans use the ACL's conflict probe; a trial plan is probed with its own
   altitude, speed or route against traffic within 200 nm.
 - **Coral `A`** left of the CID: not ADS-B equipped (no B1/B2/U1/U2/V1/V2 in the ICAO equipment).
-- Brown lines: **Stop Probe** and "Aircraft not probed" reasons.
+- Brown lines: **Stop Probe**, "Aircraft not probed" reasons, and **Off its route** (10.7).
 
 **Mouse**
 
@@ -748,10 +766,10 @@ Entries are listed current plans first, then proposed, previous route, trial and
 | Button | What it does |
 |---|---|
 | **Plan Options...** | Altitude, Speed, Route, Previous Route, Stop/Resume Probe, Trial Departure, Resubmit, Delete (below). |
-| **Show** | Shows the selected problem on the GPD. |
-| **Show All** | Shows the selected flight (its row selected) on the GPD. |
+| **Show** | Shows the selected problem on the GPD: only the two aircraft in it. Again: removes it. |
+| **Show All** | Shows the selected flight (its row selected) on the GPD. A trial plan also shows where it conflicts, and the other aircraft's routes. |
 | **Send AM** | Sends the selected trial plan as an amendment: the trial is replaced by an `.AM` entry. |
-| **Send INT** | Sends the trial altitude as an **interim** altitude (`QQ`). |
+| **Send INT** | Like Send AM, with the altitude sent as an **interim** (`QQ`). The trial's route and speed go along. |
 | **Tools...** | The restrictions ahead of the selected plan's flight (10.11). |
 | **Template...** | Nothing selected: Flight Plan Template. A plan selected: Amendment Template (below). |
 | **ICAO** | Adds the ICAO flight plan data (FPL fields 7 to 18) under the selected current or proposed plan. |
@@ -835,10 +853,11 @@ LINK. Sign-in problems aren't outages: see the status row. Nothing is watched in
 
 **Tools... > Restrictions...** on the Aircraft List or GPD, or **Tools...** on the Plans Display. Shows the LOA and SOP
 crossing restrictions VATFLOW has on file. It has ZJX and ZDC (sector SOPs and LOAs), and for their neighbors only the
-agreements with those two. Any other center says it has none.
+agreements with those two. **ZTL** (a test) also gets the restrictions its staff entered in the vNAS Airspace Manager, read once an
+hour. Any other center says it has none.
 
 - **FLIGHT:** what is still ahead of the selected aircraft, in the order it meets them, from its route, type, altitude and
-  position. `?` = the filed route only partly matches. Restrictions without a number to fill in are last.
+  position. `?` = the filed route only partly matches, or the rule has a condition the EDST can't check: read the notes. Restrictions without a number to fill in are last.
 - **ALL:** the whole list. **SECTOR** shows one sector; **FIND** takes an airport, fix or facility.
 - **Yellow** = you have to meet it. **White** = the other facility does, before the aircraft gets to you.
 - In FLIGHT, click a line: **X RES** (7.3) opens with the fix, altitude and speed picked where the text gives a single value.
