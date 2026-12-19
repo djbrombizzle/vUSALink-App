@@ -182,7 +182,7 @@ You can only be signed in from **one place at a time** per CID. A second browser
 | **GPD** | Graphic Plan Display: your traffic as ERAM data blocks on a map, trial plans and conflicts (10.2). |
 | **PLANS** | Plans Display: flight plan readouts, trial plans and amendments (10.9). |
 | **WX REPORT** | METARs (10.5). |
-| **SIG** | SIGMETs. Flashes and shows `SIG[n]` when there are new ones (10.3). |
+| **SIG** | SIGMETs and Center Weather Advisories. Yellow, flashing, with `SIG[n]` while any is unread; `SIG✓` when you've read them all (10.3). |
 | **NOT** | NOTAMs and TFRs. Yellow with the count, `NOT (n)`, while there are new ones you haven't acknowledged; flashes until you open it (10.4). |
 | **GI** | General Information messages between centers. Shows `GI (n)` when unread (10.6). |
 | **CPDLC ADV** | Confirm/advisory messages for the selected aircraft (7.8). |
@@ -205,7 +205,8 @@ open the Outage window (10.10). UA is shown for the ERAM look and says "coming s
 |---|---|
 | **Plan Options...** | Posts the selected aircraft's flight plan in the Plans Display and opens its Plan Options menu (10.9). |
 | **Hold...** | Hold instructions for the selected aircraft, by CPDLC or recorded only (7.9). |
-| **Show / Show ALL** | After clicking an R/Y/A conflict box: shows that conflict (or all of that type) on the GPD. |
+| **Show** | After clicking an R/Y/A conflict box: shows that conflict on the GPD. |
+| **Show ALL** | Shows the selected aircraft's route with all its alerts on the GPD; again: removes them. After clicking a conflict box, **right-click** it for every alert of that type on the list. |
 | **Sort...** | The list filter (below; highlighted when not on the default) and the sort order. |
 | **Tools...** | **Airspace Status:** activate or close the SAAs in your ARTCC (10.2). **Airport Stream Filter Status:** turn off conflict alerts between aircraft arriving at, or departing, the same airport (10.7). **Restrictions:** LOA and SOP crossings (10.11). **Options:** turn the yellow wrong-altitude mark, the `[PREF ROUTE]` flag, the **N** on new aircraft and the coral non-RVSM box on or off. |
 | **Posting Mode** | **Automatic** (default): new aircraft go straight into the sort order. **Manual:** they wait at the bottom, under a double line, oldest first, until you click their **N**. The title bar says which; `UU P` switches it too. |
@@ -215,6 +216,8 @@ open the Outage window (10.10). UA is shown for the ERAM look and says "coming s
 
 The teal title bar shows the sort order and which aircraft are listed. It turns **yellow** and says **OLD** when the traffic has
 not updated for 90 seconds: positions, altitudes and alerts are then out of date. The GPD and the Departure List do the same.
+
+It also lists the neighbouring centers: **dim** when nobody is controlling there, bright when a sector is staffed. Point at one to see who.
 
 **Sort filters:**
 
@@ -244,7 +247,10 @@ Manual strips always show (except in CRC layout). Aircraft you've handed off dro
 - **VATSIM** status: e.g. `hub KZJX · 42 a/c · 3 CPDLC · ZJX_23 133.300`.
 - **CPDLC** status: the hub connection, and short messages such as `verify position to send`.
 - **+ ADD A/C / DEL A/C:** add a manual strip (callsign, type, altitude, route; Enter saves, Esc cancels), or delete
-  the selected manual strip (Delete key or right-click also work). Live VATSIM traffic can't be deleted.
+  the selected aircraft from the list (or right-click its row). A manual strip is gone; a live aircraft is only taken off
+  the list, and not while it has an unacknowledged red alert or an open CPDLC message. `2 Deleted` in the title bar counts them:
+  click it to bring them all back, or use ADD/FIND for one. One comes back by itself for a new red alert, a CPDLC message, or
+  when it tunes to your frequency again after leaving it.
 - **REFRESH:** refresh traffic now (it refreshes every 15 seconds anyway).
 - **MAP:** the CPDLC Map (all KUSA traffic and staffed ARTCCs) in a new tab.
 - **TEST MODE:** offline practice traffic, when you aren't controlling (12.1).
@@ -267,16 +273,17 @@ From left to right:
 | Column | What you see | Click |
 |---|---|---|
 | **VCI** (green headset) | **Solid:** on your frequency and on CPDLC. **Faint:** on your frequency, not on CPDLC. **Flashing:** asking to log back on after you forced it off. Blank: not on your frequency. | Solid: **force logoff** (asks first). Flashing: **accept logon**. |
-| **N / K** (beside the headset) | **N** = new on the list, not looked at yet. Aircraft already there when you open the list or change the filter aren't marked. **K** = kept: it stays on the list whatever the filter, also after it leaves your frequency. If it leaves the traffic (disconnects, or flies out of your area), its row stays gray with the callsign struck out until **Clean Up**. | Any click on the row clears the N. Right-click the first column: keep it, or stop. Click the K: stop. Also **Keep** in Plan Options. |
-| **R / Y / A** | Conflict probe: **R** red, another aircraft within 5 nm and less than 1,000 ft; **Y** yellow, not used; **A** orange, within 3 nm of a special activity airspace you've activated. The number is how many. Bright = on the altitude the aircraft is cleared to (assigned or interim); dark = only if it continues past its interim altitude. Letters in all three boxes mean the aircraft isn't probed: **S** probe stopped, **H** holding, **X** no position. | Left: select (for Show / Show ALL). Middle: show all of that type on the GPD. Right: acknowledge **All Conflicts** or one at a time (click again to undo), stop or resume the probe, clear the hold mark. An acknowledged box is **white**, here, on the GPD and in the Plans Display; it's in color again for a new conflict. |
+| **N / K** (beside the headset) | **N** = new on the list, not looked at yet. Aircraft already there when you open the list or change the filter aren't marked. **K** = kept: it stays on the list whatever the filter, also after it leaves your frequency. If it leaves the traffic (disconnects, or flies out of your area), its row stays gray with the callsign struck out until **Clean Up**. | Any click on the row clears the N. Right-click the first column: keep it, or stop. Click the K: stop. Also **Keep** in Plan Options. **Middle-click** the first column: mark the aircraft as on your frequency by hand (again: off). It's your own reminder: CPDLC and the list filter don't use it. |
+| **R / Y / A** | Conflict probe: **R** red, another aircraft within 5 nm and less than 1,000 ft; **Y** yellow, not used; **A** orange, within 3 nm of a special activity airspace you've activated. The number is how many. Bright = on the altitude the aircraft is cleared to (assigned or interim); dark = only if it continues past its interim altitude. Letters in all three boxes mean the aircraft isn't probed: **S** probe stopped, **H** holding, **X** no position. | Left: select (for Show / Show ALL). Middle: **Show All** for that aircraft on the GPD. Right: acknowledge **All Conflicts** or one at a time (click again to undo), stop or resume the probe, clear the hold mark. An acknowledged box is **white**, here, on the GPD and in the Plans Display; it's in color again for a new conflict. |
 | **Flight ID** | A small box (white = on CPDLC), the CRC **CID** (only with vUSALink App or Lite), the **callsign** (white when on CPDLC), a yellow **T** (text only) or **R** (receives voice, sends text) from the flight plan remarks, and **(sector)** when another sector owns the track in CRC. Then the message triangle: **▼** pilot message waiting (flashes red until read), **▶** handoff awaiting WILCO, **▲** other uplink awaiting WILCO (red after 2 minutes). **▶\|(11)** = an ERAM handoff typed in CRC (11.1). | The callsign opens the **HANDOFF** menu. A triangle opens the **MESSAGES** window. |
-| **PA** (small box) | `*` when the aircraft has a note. | Opens or closes a line under the aircraft for up to 70 characters (`NORDO`, `REQUEST 350`). Saved in your browser; empty it to delete it. |
+| **PA** (point out) | `P21` = you pointed the aircraft out to sector 21 with `QP` (8.1). | Right-click: acknowledged (dim); again: remove it. |
+| **Hot box** (small box by the callsign) | `*` when the aircraft has a note. | Left: opens or closes a line under the aircraft for up to 70 characters (`NORDO`, `REQUEST 350`); empty it to delete the note. **Middle:** moves the aircraft to the **Special Posting Area**, at the top of the list above a tan line, whatever the sort order (again: back). **Right:** highlights the row. All are saved in your browser. |
 | **Type** | Aircraft type and equipment suffix. A **coral** `/A` (or `/-` when there is no suffix) means the flight can't fly its route (see Route). | Right-click the coral suffix: acknowledge. |
-| **Alt.** | The **assigned** altitude in white, else the filed one, then the present altitude, dim, when it's different: `380 219`. With an interim altitude: `340T390 310` = interim 340, assigned 390, now at 310. Block: `230B350`. Only a dim altitude: nothing is filed or assigned. **Yellow:** wrong altitude for the direction in which the flight leaves your center (not checked for VFR, blocks, courses close to north or south, or destinations near the boundary). **Coral box:** no RVSM in its flight plan, at FL290-410. **Green underline:** awaiting WILCO. **Red underline:** no reply after 2 minutes. | Opens the **ALT** menu. A red underline: acknowledge it. Right-click a yellow or boxed altitude: accept it (again: show it). |
+| **Alt.** | The **assigned** altitude in white, else the filed one, then the present altitude, dim, when it's different: `380 219`. With an interim altitude: `340T390 310` = interim 340, assigned 390, now at 310. `110P350` = cleared to climb or descend **via the procedure** to 110 (7.1). Block: `230B350`. Only a dim altitude: nothing is filed or assigned. **Yellow:** wrong altitude for the direction in which the flight leaves your center (not checked for VFR, blocks, courses close to north or south, or destinations near the boundary). **Coral box:** no RVSM in its flight plan, at FL290-410. **Green underline:** awaiting WILCO. **Red underline:** no reply after 2 minutes. | Opens the **ALT** menu. A red underline: acknowledge it. Right-click a yellow or boxed altitude: accept it (again: show it). |
 | **Code** | Current squawk. If the flight plan's assigned code differs, it follows in **amber underline**. | The amber code: uplinks `SQUAWK nnnn` straight away. Elsewhere: the **CODE** menu. |
-| **Hdg / Spd** | The **assigned** heading or speed in white when there is one (`H270`, `280`, `M.79`), underlined while it awaits WILCO; the live heading and **ground speed** are dim. A direct or new route ends an assigned heading; RESUME NORMAL SPEED ends an assigned speed; UNABLE removes either. | Heading: **HDG** menu. Speed: **SPD** menu. Right-click an assigned value: delete it (EDST only). |
+| **Hdg / Spd** | The **assigned** heading or speed in white when there is one (`H270`, `280`, `M.79`), underlined while it awaits WILCO; the live heading and **ground speed** are dim. A direct or new route ends an assigned heading (`L20` or `-20` = a relative turn or speed, 7.4); RESUME NORMAL SPEED ends an assigned speed; UNABLE removes either. | Heading: **HDG** menu. Speed: **SPD** menu. Right-click an assigned value: delete it (EDST only). |
 | **H** | Shows only while an aircraft has a hold. **Yellow** from 5 minutes before the EFC, with a chime. A brown **H** left of the CID = it hasn't reached the holding fix yet; in the alert boxes = it's holding and isn't probed. | Click: the hold data or the route. Middle-click, or click the hold data: **HOLD** menu. Right-click: cancel the hold in the EDST. |
-| **Route** | The route in ERAM form: `KRDU..ROA..EKN..IHD.NEST03.KPIT` (`..` between fixes, `.` next to an airway or procedure, airports by their ICAO id). After a direct-to it starts at the present position: `KRIC./.GVE.V38..KCLE`. Left of it, the **remarks indicator**: yellow `*` in a yellow box = flight plan remarks you haven't looked at, white `*` = seen. **Flight ineligible for route:** the route has Q or Y airways (need RNAV) or T airways (need GNSS) the equipment suffix can't fly. The suffix shows coral in front of the route and in the Type column, and a cyan box surrounds the route. **`[PREF ROUTE]`** in cyan, with a box around the route: a departure from your center whose filed route isn't an FAA preferred route that applies to it (altitude, aircraft class, equipment, hours). Point at it to see the preferred route. Not shown once you've amended the route here; your facility's own LOA and SOP routes aren't considered. Underlined while a route, direct, crossing, hold or clearance awaits WILCO. | Opens the **ROUTE** menu. Middle-click: flight plan readout. The `*`: shows the remarks (ICAO `STS/` reason for special handling, then `RMK/`) in place of the route; click again for the route. Right-click the coral suffix: acknowledge (it turns white and the box goes); a route the flight can fly clears it. Right-click `[PREF ROUTE]`: accept the filed route (dim; again: flag it). |
+| **Route** | The route in ERAM form: `KRDU..ROA..EKN..IHD.NEST03.KPIT` (`..` between fixes, `.` next to an airway or procedure, airports by their ICAO id). After a direct-to it starts at the present position: `KRIC./.GVE.V38..KCLE`. Left of it, the **remarks indicator**: yellow `*` in a yellow box = flight plan remarks you haven't looked at, white `*` = seen. **Flight ineligible for route:** the route has Q or Y airways (need RNAV) or T airways (need GNSS) the equipment suffix can't fly. The suffix shows coral in front of the route and in the Type column, and a cyan box surrounds the route. **`[PREF ROUTE]`** in cyan, with a box around the route: a departure from your center whose filed route isn't an FAA preferred route that applies to it (altitude, aircraft class, equipment, hours). Point at it to see the preferred route. Not shown once you've amended the route here; your facility's own LOA and SOP routes aren't considered. **`[XXX]`** after an element = it isn't in the navigation data, so the route can't be followed past it (only checked between airports the data covers). A part you changed here is **cyan**. A cyan **`T`** in front = a VATFLOW reroute is waiting (7.6). Underlined while a route, direct, crossing, hold or clearance awaits WILCO. | Opens the **ROUTE** menu. Middle-click: flight plan readout. The `*`: shows the remarks (ICAO `STS/` reason for special handling, then `RMK/`) in place of the route; click again for the route. Right-click the coral suffix: acknowledge (it turns white and the box goes); a route the flight can fly clears it. Right-click `[PREF ROUTE]`: accept the filed route (dim; again: flag it). The cyan `T`: the **TFM Reroute Menu**; right-click rejects the reroute. |
 
 - Click elsewhere on a row to select it (teal); click again to deselect. Many menus and the MCA act on the selected
   row.
@@ -291,7 +298,10 @@ From left to right:
 
 Every menu can be dragged by its title and closes with X or a click outside it. Windows (DEP, GPD, PLANS, SIG, NOT, GI,
 WX REPORT, ALTIM SET, WIND, CPDLC logs) stay open until you close them and remember where you put them. Click one, or
-its button at the top, to bring it forward; the button closes it when nothing covers it. Common buttons:
+its button at the top, to bring it forward; the button closes it when nothing covers it. The GPD, Departure List and Plans
+Display have a **box** beside the X that fills the screen (again: back), and they remember the size you drag them to. **M** on
+SIG, NOT, GI, WX REPORT and ALTIM SET sets the **LINES**, **FONT** and **BRIGHT**ness of that window. `UU R` resets all of it.
+Common buttons:
 
 - **UPLINK:** sends it by CPDLC now.
 - **SCRATCHPAD / SPC:** adds it to the uplink queue, to send several elements as one message (7.10).
@@ -310,6 +320,8 @@ its button at the top, to bring it forward; the button closes it when nothing co
 - **BLOCK / TO:** a block altitude (`MAINTAIN BLOCK FL240 TO FL260`). Block altitudes are sent by CPDLC only: they
   can't be typed in the MCA, and aren't typed into CRC.
 - **TEMP:** marks it as a temporary (interim) altitude. The CPDLC message is the same; CRC gets `QQ` instead of `QZ`.
+- **PROC:** a procedure altitude. Sends `DESCEND VIA THE PENCL3 ARRIVAL, EXCEPT MAINTAIN 11,000ft` (or `CLIMB VIA THE ...
+  DEPARTURE`), with the SID or STAR from the route. It's kept as an interim, the row shows `110P350`, and CRC gets `QQ P110`.
 - **TRIAL PLAN:** checks the picked altitude for conflicts first: opens a trial plan on the Plans Display (10.9) and sends nothing.
   With **TEMP** it's tried as an interim.
 - **DELETE INTERIM** (only with an interim altitude): clears it in the EDST and in CRC (`QQ` and the callsign). Nothing goes
@@ -335,12 +347,17 @@ Pick a **fix**, then an **altitude**, **speed** and/or **time** (AT, AT OR BEFOR
 Choose **LT** (turn left), **RH** (turn right), **NP** (fly heading, default) or **PH** (fly present heading), and a
 heading. **UPLINK** sends `TURN LEFT HEADING 270`, `FLY HEADING 270` or `FLY PRESENT HEADING`.
 
+**L10 to L30 / R10 to R30:** a turn by that many degrees: `TURN LEFT 20 DEGREES`. The row shows `L20`. CRC has no command for it,
+so nothing is typed there.
+
 ### 7.5 SPD menu
 
 - Opens in **Mach** at FL280 and above, knots below (the KT/MACH button switches).
 - **+ / − / NP:** or greater, or less, exact.
 - **UPLINK** sends `MAINTAIN 280KT`, `MAINTAIN 280KT OR GREATER`, `MAINTAIN MACH .79`, …
 - **RNS:** `RESUME NORMAL SPEED`.
+- **±10, ±20, ±30:** by that many knots: `REDUCE SPEED 20 KNOTS`. The row shows `-20`. Nothing is typed into CRC: it has no command
+  for it.
 - **TRIAL PLAN:** checks the picked speed for conflicts first (10.9); nothing is sent. The trial shows the true airspeed.
 - The row shows `280+` for "or greater" and `280-` for "or less".
 
@@ -370,9 +387,15 @@ Click a route in the ACL. The menu follows ERAM's Route Menu (TI 6110.101 3.2.1.
   the flight's altitude, aircraft class (jet, turboprop, piston), equipment (RNAV) and hours. They are marked `→`.
   **ALL** adds the others; hover one to see why it isn't eligible. Click a route: it replaces the route from its first
   fix, in the selected mode.
-- **Bottom:** **Flight Data** (posts the flight plan on the Plans Display), **Previous Route** (greyed when the route
-  hasn't changed), **TFM Reroute Menu** (greyed: TFM reroutes will come from VATFLOW; then the menu shows
-  "Pending Reroute" and the protected segment), **Exit**.
+- **Bottom:** **Flight Data** (posts the flight plan on the Plans Display), **Previous Route** (shows the route
+  before the last change, with **Apply Previous Route**; greyed when the route hasn't changed), **TFM Reroute Menu** (below;
+  greyed when there is none), **Exit**.
+
+**TFM reroutes.** When VATFLOW has an active reroute advisory with a route for the flight's airports, a cyan **`T`** shows in front
+of its route on the Aircraft List and Departure List. The menu names the advisory, until when it runs, and the new route
+with the changed part in cyan. **Trial Plan** probes it, **Amend** puts it in the flight plan, **Edit...** opens it for changes, and
+**Reject** removes the `T` for that flight. Nothing is sent to the pilot: use the ROUTE menu to uplink it. The `T` is a best match on the
+advisory's text: read the advisory when it matters.
 
 ### 7.7 Departure clearance (CLEARANCE panel)
 
@@ -395,7 +418,7 @@ timer like a clearance.
 ### 7.9 Hold (Hold... button)
 
 - **LOCATION:** present position or a fix on the route. **DIRECTION:** 8-point picker. **TURNS:** left or right
-  (default right). **LEG:** 1 minute, or 5 to 25 nm. **EFC:** defaults to the
+  (default right). **LEG:** 1 minute, 5 to 25 nm, or type another length and pick **NM** or **MIN** (`1.5 MIN`). **EFC:** defaults to the
   time at the fix + 30 minutes (present position: now + 30 minutes), blank if the time at the fix isn't known.
   The direction and inbound course default to the side the aircraft arrives from. If that isn't known they stay
   blank, and **HOLD** needs you to set one.
@@ -471,8 +494,10 @@ reach CRC. No CPDLC is sent.
 | `AM <FLID> ALT 350` | Amends the assigned altitude. |
 | `AM <FLID> RTE SSOXS.BUZRD.SEY` | Amends the route, as in CRC: a first or last element that is already on the route joins there; otherwise it replaces that end. Ending with another airport changes the destination (you're asked first). |
 | `AM <FLID> TYP B738/L` · `BCN 1301` · `SPD 450` · `RMK ++NEW PILOT++` | Amends one field. `RMK` alone clears the remarks. CRC's field numbers (3, 4, 5, 8, 10, 11) work too. |
-| `QP 11 <FLID>` | Point out to sector 11 (vNAS ERAM sectors only). |
+| `QP 11 <FLID>` | Point out to sector 11 (vNAS ERAM sectors only). The row's PA column shows `P11`. |
 | `QP A <FLID>` · `QP <FLID>` | Acknowledges a point out; changes the data block back to limited afterwards. |
+| `WR KATL CLT` · `AR KATL CLT` | Opens WX REPORT or ALTIM SET and adds the stations. A station already listed is taken off. |
+| `WR R KATL` · `AR R KATL` | Shows that METAR or altimeter in the MCA only. |
 
 **Add a reason** anywhere after the command: `/PD`, `/IMM`, `/EXP`, `/TFC`, `/RES`, `/WX`. Example:
 `QZ 350 AAL123 /U /EXP /TFC` → `CLIMB TO AND MAINTAIN FL350, EXPEDITE, DUE TO TRAFFIC`.
@@ -582,6 +607,8 @@ amendment, 10.9); click elsewhere to select the row. The CID is CRC's (`---` unt
 - **Alt.:** yellow = wrong altitude for the direction in which it will leave your center; coral box = no RVSM at FL290-410.
   Right-click to accept.
 - **Route:** the yellow `*` (remarks not looked at) and `[PREF ROUTE]` work as on the Aircraft List (section 6).
+  So do `[XXX]` and the cyan `T` (reroute, 7.6).
+- **Hot box** after the callsign: note line, Special Posting Area (middle-click) and highlight (right-click), as on the Aircraft List.
 
 ### 10.2 GPD: Graphic Plan Display
 
@@ -596,7 +623,7 @@ X) forgets the range and center, so it opens on your saved map (**Tools > Save G
 |---|---|
 | 0 | Alert counts in red, yellow and orange. White once every problem of that type is acknowledged; brown `X` / `S` / `H` / `F` when the flight isn't probed (no position, probe stopped, hold, frozen). Blank when there are none. |
 | 1 | Callsign (reverse video when selected). |
-| 2 | Altitude: `350C` in conformance with the assigned altitude, `350↑219` / `240↓310` climbing or descending to it, `290T242` with an interim altitude, `350219` / `230370` climbing or descending to a block, `230B350` inside the block, just the present altitude when nothing is assigned. |
+| 2 | Altitude: `350C` in conformance with the assigned altitude, `350↑219` / `240↓310` climbing or descending to it, `290T242` with an interim altitude, `350219` / `230370` climbing or descending to a block, `230B350` inside the block, the filed altitude when nothing is assigned. `110P327` = via the procedure to 110 (7.1). |
 | 3 | Destination (US airports without the K) and ground speed. |
 | 4 | The flight plan altitude while climbing to an interim, or the block (`290B370`) while climbing or descending into it. |
 
@@ -612,7 +639,7 @@ VATSIM flight plan equipment has no ADS-B.
 | Callsign | Select the aircraft (selects its ACL row too) | **Show All** on/off | |
 | Line 0 alert count | Select it (for **Show**) | **Show** it | Conflict Acknowledge menu |
 | Altitude | Altitude Menu (trial plan or amend, like the Plans Display) | | |
-| Destination | Route Menu (direct-to fix, edited route) | | **Graphic Menu** |
+| Destination | Route Menu (direct-to fix, edited route) | Posts the plan in the Plans Display | **Graphic Menu** |
 | Ground speed | Speed Menu | | |
 | Trial plan ID (second leader) | Select the trial (for Send AM / Send INT) | | Remove it from the GPD |
 
@@ -648,7 +675,7 @@ Under the buttons, the **range scale** shows five marks (for example 0 to 25 nm)
 
 **Map Features:** sector boundaries (off, high, low), adjacent centers, approach control boundaries (dashed grey;
 only where they're on file), Special Activity Airspace (orange while alerting) and labels, airports (box), NAVAIDs
-(circle), waypoints (+), their labels, airways, and the range scale. Your own center is always drawn in bold white.
+(circle), waypoints (+), their labels, airways, and the range scale. Your own center is always drawn in bold white, and so is the sector you work (**My sector**).
 To keep the map readable, waypoints show at range 200 and below, airports and airways at 400 and below, NAVAIDs at 500
 and below. Settings are kept in your browser.
 
@@ -665,7 +692,9 @@ Append ⊕ are grey (no adapted routes on VATSIM).
 
 ### 10.3 SIG: SIGMETs
 
-SIGMETs within 125 nm of your ARTCC, refreshed every 90 seconds. New ones are tagged NEW: click each to acknowledge.
+SIGMETs within 125 nm of your ARTCC, and the **Center Weather Advisories** (CWA) of the center weather units there, refreshed
+every 90 seconds. New ones are tagged NEW: click each to acknowledge.
+A CWA that is updated replaces the one before it.
 ▶ shows the full text. If no weather source answers, it says **SIGMET FEEDS DOWN** and keeps the last list: that doesn't
 mean there are no SIGMETs.
 
@@ -703,13 +732,19 @@ after a reload.
 - **WX REPORT:** METARs for up to 10 airports, with flight category. The selected aircraft's destination is added
   automatically.
 - **ALTIM SET** (MORE): altimeters for up to 10 airports.
-- Both keep the airports you type and refresh every 5 minutes while open. **OLD** = the last update failed.
-- **WIND** (MORE): winds aloft for the station nearest your traffic.
+- Both keep the airports you type and refresh every 5 minutes while open. **OLD** = the last update failed. New airports go on
+  top. Typing one that is listed takes it off. One that can't be an airport stays in the box in red.
+- **WIND** (MORE): a map of the winds over your center at one altitude; **−** and **+** change it. Each arrow points where the wind
+  blows, with direction and speed. **TABLE** lists every altitude at the station nearest your traffic, **MAP** goes back. The bar shows
+  the time the forecast is for; yellow **OLD** = not updated for 90 minutes. It refreshes every 30 minutes.
 
 ### 10.6 GI: General Information
 
 Free-text notes (up to 500 characters) shared with your ARTCC and the neighbouring centers. Needs sign-in to read and a
 verified position to send (SEND or Ctrl+Enter). If a message can't be sent, the window says why and keeps your text.
+
+**TO:** leave it empty for all the neighbours, or name centers (`ZDC ZTL`): only they and you get the message, which then shows
+`TO ZDC ZTL`. **FORWARD** on a message copies it to the box, so you can send it on.
 
 Click a message for READ and DELETE (on your screen only); click it again to mark it read. Times are Zulu, with the date when
 it isn't today. When you sign in, messages from the last 2 hours that you haven't read count as unread. The hub keeps
@@ -758,19 +793,21 @@ Drag the title bar to move it and the bottom-right corner to resize it. It close
 | **Send AM**, **Send INT**, Amend mode, or the Amendment Template | An **amendment plan** (`.AM`) |
 
 Entries are listed current plans first, then proposed, previous route, trial and amendment plans.
+Plans of an aircraft that has been gone for 5 minutes go away by themselves.
 
 **What an entry shows**
 
 - **Plan ID:** red with an aircraft conflict, orange with an airspace problem only. CID and callsign, plus the owning sector in parentheses when another sector owns the track. The
   CID is CRC's (learned from QF), or `---` until it's known. The ID turns red or yellow when the
   plan has a red or yellow problem.
+  Under it, the callsign as spoken (`CITRUS`) when the remarks give one (`CS/`).
 - **Readout:** `TYPE BEACON SPEED FIX TIME ALT`, then the route. Airborne: FIX is the present position
   (`3455/8243`), TIME is `E` (now), ALT is the assigned altitude, and the route starts at the present position
   (`KATL./.3455/8243..LVL..AML..KIAD`, with the ETA when the route has coordinates). On the ground or proposed: FIX is
   the departure airport and TIME is the proposed time (`P1530`). Remarks follow in grey. The data comes from the
   VATSIM flight plan.
 - **Trial and AM plans:** what changes, for example `AM 413 ALT 290 FIX 3834/8040 TIM E1305`, plus `RTE ...` for a
-  route trial. A trial plan's box counts down from **5:00**; it is removed when it reaches zero, also from the GPD and with
+  route trial, the new part in **cyan**. A trial plan's box counts down from **5:00**; it is removed when it reaches zero, also from the GPD and with
   this window closed. A proposed plan becomes a current plan once the aircraft is airborne.
 - **Problems:** under a current or trial plan, one line per conflict: the other aircraft (or airspace), minutes to
   the conflict and its Zulu time, for example `N22T  5 min 1535Z (25)`. Red, yellow or orange as in the ACL;
@@ -808,11 +845,13 @@ A trial plan's route is probed from the navigation data. The entry says so when 
 - **Altitude...** List 600 to 010 or type a value and press Enter. **Trial Plan** (default) makes a trial plan;
   **Amend** amends straight away. **INT** makes it an interim altitude.
 - **Speed...** Knots (TAS), `+20` / `-20` from the current value, or Mach `.78` / `+.02`. Trial Plan or Amend.
-- **Route...** Edit the route and press Enter (Shift+Enter for a new line), or click a **direct-to fix**.
+- **Route...** Edit the route and press Enter (Shift+Enter for a new line), click a **direct-to fix**, or click an eligible FAA
+  preferred route (**APR**).
   Trial Plan or Amend. A route that ends at a different airport asks first (**AM Change Destination Menu**).
 - **Previous Route...** Shows the route before the last change and posts it as a `.PR` entry; **Apply Previous
   Route** amends back to it. Greyed until the route has changed while the EDST was open: a pilot refile, a route
   amendment from here or the ACL Route Menu (Amend or Amend + Uplink), or a CRC amendment that reached VATSIM.
+- **Trial Plan:** a trial of the plan as it is now, to see its conflicts with the countdown box. Grey on the ground.
 - **Stop Probe... / Resume Probe:** stop conflict alerts at the present position or at a fix ahead (the stop starts
   when the aircraft passes the fix). It shows brown in the ACL and here, like the ACL's ack menu.
 - **Trial Restrictions...** Always grey: the probe flies cleared altitudes, not restrictions.
@@ -859,7 +898,7 @@ EDST keeps the new route itself, like an assigned altitude: the ACL route, the G
 show it. When the VATSIM flight plan changes (a pilot refile, or vNAS passing the amendment on), VATSIM's route takes
 over again. A kept route is dropped after 6 hours.
 
-Not in this Plans Display: restrictions in the probe, TFM reroutes, AAR/PAR in routes, the Equipment
+Not in this Plans Display: restrictions in the probe, AAR/PAR in routes, the Equipment
 and More templates, non-basis plans.
 
 ### 10.10 OUTAGE and STATUS
@@ -879,8 +918,8 @@ LINK. Sign-in problems aren't outages: see the status row. Nothing is watched in
 
 **Tools... > Restrictions...** on the Aircraft List or GPD, or **Tools...** on the Plans Display. Shows the LOA and SOP
 crossing restrictions VATFLOW has on file. It has ZJX and ZDC (sector SOPs and LOAs), and for their neighbors only the
-agreements with those two. **ZTL** (a test) also gets the restrictions its staff entered in the vNAS Airspace Manager, read once an
-hour. Any other center says it has none.
+agreements with those two. **Every center** also gets the restrictions its staff entered in the vNAS Airspace Manager, read once an
+hour. A center with nothing there says it has none.
 
 - **FLIGHT:** what is still ahead of the selected aircraft, in the order it meets them, from its route, type, altitude and
   position. `?` = the filed route only partly matches, or the rule has a condition the EDST can't check: read the notes. Restrictions without a number to fill in are last.
@@ -1041,7 +1080,7 @@ and its CPDLC traffic in CPDLC ALL. Nothing can be sent.
 
 ### 14.3 Saved in your browser
 
-Manual strips, assigned altitudes, headings and speeds, holds, notes, kept aircraft, Departure List check marks, settings (filter, volume, VIEW ARTCC, …), the MCA position, your 30-day verification
+Manual strips, assigned altitudes, headings and speeds, holds, notes, highlights, deleted aircraft, Special Posting Area, kept aircraft, Departure List check marks, window places and sizes, settings (filter, volume, VIEW ARTCC, …), the MCA position, your 30-day verification
 and your sign-in. **Not** saved across a reload: the CPDLC logs, the uplink queue, reply
 timers, handoff markers and learned CRC CIDs (the app keeps its own copy of CIDs).
 
