@@ -673,11 +673,12 @@ Trial plans made here open in the Plans Display too (10.9), and Plans Display tr
 
 Under the buttons, the **range scale** shows five marks (for example 0 to 25 nm).
 
-**Map Features:** sector boundaries (off, high, low), adjacent centers, approach control boundaries (dashed grey;
-only where they're on file), Special Activity Airspace (orange while alerting) and labels, airports (box), NAVAIDs
+**Map Features:** sector boundaries (off, high, low), adjacent centers, approach control boundaries (dashed grey, the
+outer line of each US approach control), Special Activity Airspace (orange while alerting) and labels, airports (box), NAVAIDs
 (circle), waypoints (+), their labels, airways, and the range scale. Your own center is always drawn in bold white, and so is the sector you work (**My sector**).
 To keep the map readable, waypoints show at range 200 and below, airports and airways at 400 and below, NAVAIDs at 500
-and below. Settings are kept in your browser.
+and below. Settings are kept in your browser. Approach control boundaries are adapted from the
+[SimAware TRACON Project](https://github.com/vatsimnetwork/simaware-tracon-project) (VATSIM), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are VATSIM's, not the FAA's charts.
 
 **Routes** are drawn only when asked for: Show, Show All, the selected aircraft, route preview and trial plans
 (dashed, with a second leader labelled `DAL123.T1`). Arrows along a route show the direction of flight; the conflict
