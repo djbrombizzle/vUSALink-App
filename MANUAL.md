@@ -183,7 +183,7 @@ You can only be signed in from **one place at a time** per CID. A second browser
 | **PLANS** | Plans Display: flight plan readouts, trial plans and amendments (10.9). |
 | **WX REPORT** | METARs (10.5). |
 | **SIG** | SIGMETs. Flashes and shows `SIG[n]` when there are new ones (10.3). |
-| **NOT** | NOTAMs and TFRs. Flashes on new items (10.4). |
+| **NOT** | NOTAMs and TFRs. Yellow with the count, `NOT (n)`, while there are new ones you haven't acknowledged; flashes until you open it (10.4). |
 | **GI** | General Information messages between centers. Shows `GI (n)` when unread (10.6). |
 | **CPDLC ADV** | Confirm/advisory messages for the selected aircraft (7.8). |
 | **CPDLC HIST / MSGOUT / ALL** | Message logs: the selected aircraft's history, its uplinks only, or all datalink traffic. |
@@ -674,9 +674,29 @@ hidden; click it to see them, and right-click one to restore it. A SIGMET that i
 
 ### 10.4 NOT: NOTAMs
 
-Your ARTCC's TFR and airspace NOTAMs, refreshed every 90 seconds. Type an airport to add its NOTAMs (up to 10);
-**DEST** adds the selected aircraft's destination. Filter, sort, and suppress items. `2 SUPPRESSED · VIEW` at the top shows
-how many are hidden; click it to see them. Suppressed items stay hidden for 24 hours, also after a reload.
+Your center's notices, refreshed every 90 seconds, from sources anyone can read:
+
+- **TFRs** from the FAA, with the exact times (`UNTIL DEC 22 2200Z`), altitudes and area. One with no end says
+  **NO END DATE**. TFRs the FAA ties to no center are under **NATIONAL TFRS** at the bottom: click to list them.
+- **Airports in your center:** closure NOTAMs, and delays, ground stops and deicing from the FAA's airport status page.
+  Delays are the **real world's**, not VATSIM's, and are marked so.
+- **VATSIM ATIS** (teal): the NOTAMS part of an online ATIS. In the center list only when it mentions something closed or out
+  of service; for an airport you add, always.
+
+**This is not every NOTAM.** Runway, taxiway and navaid NOTAMs need a provider the hub doesn't have. **FAA SEARCH** opens
+the FAA's own NOTAM Search in a new tab and copies the airport (the one typed, else the selected aircraft's destination, else
+the last one added), so you can paste it there.
+
+Type an airport and press **GET** to add it (up to 10; they are remembered), or **DEST** for the selected aircraft's
+destination. Opening the window adds that destination by itself, one at a time. Type a NOTAM number to find it. The `*` opens
+the full text; **M** has the filter, sort and suppress settings.
+
+**New ones** are underlined and counted on the NOT button until you acknowledge them: click the entry, open its `*`, or
+press **ACK ALL**. Delays and ATIS notices never alert. **OLD** and the time of the last update mean the data stopped
+arriving: the last list stays up.
+
+`2 SUPPRESSED · VIEW` shows how many are hidden; click it to see them. Suppressed items stay hidden for 24 hours, also
+after a reload.
 
 ### 10.5 WX REPORT, ALTIM SET, WIND
 
@@ -689,7 +709,11 @@ how many are hidden; click it to see them. Suppressed items stay hidden for 24 h
 ### 10.6 GI: General Information
 
 Free-text notes (up to 500 characters) shared with your ARTCC and the neighbouring centers. Needs sign-in to read and a
-verified position to send (SEND or Ctrl+Enter). Click a message to mark it read or delete it (on your screen only).
+verified position to send (SEND or Ctrl+Enter). If a message can't be sent, the window says why and keeps your text.
+
+Click a message for READ and DELETE (on your screen only); click it again to mark it read. Times are Zulu, with the date when
+it isn't today. When you sign in, messages from the last 2 hours that you haven't read count as unread. The hub keeps
+messages in memory only: after it restarts, older ones are gone.
 
 ### 10.7 Conflict probe
 
@@ -746,11 +770,12 @@ Entries are listed current plans first, then proposed, previous route, trial and
   the departure airport and TIME is the proposed time (`P1530`). Remarks follow in grey. The data comes from the
   VATSIM flight plan.
 - **Trial and AM plans:** what changes, for example `AM 413 ALT 290 FIX 3834/8040 TIM E1305`, plus `RTE ...` for a
-  route trial. A trial plan's box counts down from **5:00**; it is removed when it reaches zero.
+  route trial. A trial plan's box counts down from **5:00**; it is removed when it reaches zero, also from the GPD and with
+  this window closed. A proposed plan becomes a current plan once the aircraft is airborne.
 - **Problems:** under a current or trial plan, one line per conflict: the other aircraft (or airspace), minutes to
   the conflict and its Zulu time, for example `N22T  5 min 1535Z (25)`. Red, yellow or orange as in the ACL;
   **NEW** for the first minute. Current plans use the ACL's conflict probe; a trial plan is probed with its own
-  altitude, speed or route against traffic within 200 nm.
+  altitude, speed or route against traffic within 350 nm, every 15 seconds, also while this window is closed.
 - **Coral `A`** left of the CID: not ADS-B equipped (no B1/B2/U1/U2/V1/V2 in the ICAO equipment).
 - Brown lines: **Stop Probe**, "Aircraft not probed" reasons, and **Off its route** (10.7).
 
@@ -768,7 +793,7 @@ Entries are listed current plans first, then proposed, previous route, trial and
 | **Plan Options...** | Altitude, Speed, Route, Previous Route, Stop/Resume Probe, Trial Departure, Resubmit, Delete (below). |
 | **Show** | Shows the selected problem on the GPD: only the two aircraft in it. Again: removes it. |
 | **Show All** | Shows the selected flight (its row selected) on the GPD. A trial plan also shows where it conflicts, and the other aircraft's routes. |
-| **Send AM** | Sends the selected trial plan as an amendment: the trial is replaced by an `.AM` entry. |
+| **Send AM** | Sends the selected trial plan as an amendment: the trial is replaced by an `.AM` entry. Grey for a Mach speed alone: CRC has no command for it. |
 | **Send INT** | Like Send AM, with the altitude sent as an **interim** (`QQ`). The trial's route and speed go along. |
 | **Tools...** | The restrictions ahead of the selected plan's flight (10.11). |
 | **Template...** | Nothing selected: Flight Plan Template. A plan selected: Amendment Template (below). |
@@ -801,8 +826,9 @@ add a route to it.
 **Templates**
 
 - **Amendment Template:** AID, TYP, BCN, SPD, ALT, RTE and RMK, filled in from the flight plan. Change fields and
-  press Send (or Enter). Only the fields you changed are sent.
-- **Flight Plan Template:** fill in AID and RTE (and TYP, ALT); Send adds an EDST flight strip to the Aircraft List.
+  press Send (or Enter). Only the fields you changed are sent, and the template stays open for the next change. Type,
+  beacon, speed and remarks you sent show in the readout right away.
+- **Flight Plan Template:** fill in AID and RTE (and TYP, BCN, SPD, ALT, RMK); Send adds an EDST flight strip to the Aircraft List.
   CRC has no command that creates an IFR flight plan, so nothing is typed into CRC.
 
 **What an amendment does**
