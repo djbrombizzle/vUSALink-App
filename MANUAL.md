@@ -185,6 +185,7 @@ You can only be signed in from **one place at a time** per CID. A second browser
 | **SIG** | SIGMETs and Center Weather Advisories. Yellow, flashing, with `SIG[n]` while any is unread; `SIG✓` when you've read them all (10.3). |
 | **NOT** | NOTAMs and TFRs. Yellow with the count, `NOT (n)`, while there are new ones you haven't acknowledged; flashes until you open it (10.4). |
 | **GI** | General Information messages between centers. Shows `GI (n)` when unread (10.6). |
+| **UA** | Update Area: NTML entries for your facility. Flashes yellow with `UA (n)` while there are ones you have to provide and haven't acknowledged (10.12). |
 | **CPDLC ADV** | Confirm/advisory messages for the selected aircraft (7.8). |
 | **CPDLC HIST / MSGOUT / ALL** | Message logs: the selected aircraft's history, its uplinks only, or all datalink traffic. |
 | **Clock** | UTC time. |
@@ -197,7 +198,7 @@ You can only be signed in from **one place at a time** per CID. A second browser
 **SAT COMM** is lit while the CPDLC (KUSA hub) connection is up. **ACL** shows how many aircraft are on the list;
 clicking it closes the Departure List. **NON-ADSB** turns the GPD's non-ADS-B indicator (a coral A) on and off.
 **KEEP ALL** keeps every listed aircraft on the list (K, section 6); click it again to stop. **OUTAGE** and **STATUS**
-open the Outage window (10.10). UA is shown for the ERAM look and says "coming soon".
+open the Outage window (10.10).
 
 ### 5.2 Aircraft List toolbar
 
@@ -932,6 +933,23 @@ hour. A center with nothing there says it has none.
 
 Check the LOA itself when it matters: the tables are only as current as VATFLOW's copy.
 
+### 10.12 UA: Update Area (NTML)
+
+In ERAM this window shows messages the system sends you without being asked. Here it shows the **NTML** entries (MIT,
+call for release, reroutes) that vATCSCC posts in its Discord, read by the VATFLOW hub's bot, when they name your facility: your
+center, or the approach control you're working.
+
+- **PROVIDING:** you have to do it. The button flashes `UA (n)` and chimes once. Click an entry to acknowledge it, or **ACK ALL**.
+  Entries already in force when you sign in count too, until you have acknowledged them once in this browser.
+- **REQUESTING:** what your facility asked for. Listed only; it never flashes.
+- A changed entry (25 MIT to 15 MIT, or new times) flashes again and shows what it `WAS`.
+- **YOUR SECTOR:** the entry's fix is inside your sector's outline. The NTML names centers, not sectors, so every sector of the providing
+  center gets the alert. Outlines have no altitudes: a fix can be in the sector above or below yours.
+- **n ON YOUR LIST:** how many aircraft on your Aircraft List it covers, going by destination and route.
+
+A new entry can take about a minute and a half to show. Ended or deleted entries leave the list without an alert. Lines in a format the bot
+doesn't know aren't shown, so check the NTML itself when in doubt. MSG WAIT is for pilot messages only.
+
 ---
 
 ## 11. Working from CRC: vUSALink App and vUSALink-Lite
@@ -1011,6 +1029,7 @@ It's off while you control a position. You get ten synthetic aircraft:
   - **AAL892**, **SWA455** and **JBU701** on the ground show `[PREF ROUTE]`.
   - **FDX1290** shows as owned by sector 20; **SKW4402** isn't on CPDLC (voice only).
 - **CIDs** next to the callsigns, as if vUSALink App had learned them from QF readouts.
+- **UA:** an NTML entry to provide, which changes after 40 seconds (10.12).
 - **Pilot requests:** after 25 seconds, and then every 90 seconds, one aircraft sends a CPDLC request (climb, direct,
   descent, weather deviation).
 
